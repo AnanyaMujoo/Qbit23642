@@ -4,6 +4,9 @@ import static robotparts.RobotConfig.drive;
 import static robotparts.RobotConfig.intake;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.RobotLog;
+
+import org.firstinspires.ftc.vision.VisionPortal.StreamFormat;
 
 import global.Common;
 import teleop.Tele;
@@ -28,13 +31,19 @@ public class BioBuzzCounterTest extends Tele {
     private boolean feedOn; // Intake and transfer together.
     private double manualTransfer;
 
+    // Only for the BallTiming log.
+    private long lastLoop;
+    private boolean lastFeedOn;
+
     @Override
     public void initTele() {
         feedOn = false;
         manualTransfer = 0;
         counter = new BallCounter();
         camera = new BallCamera();
-        camera.start(Common.QhardwareMap.get(), "Webcam 1");
+        camera.checkAll = true;
+        // The pictures from this camera often pause for 0.1 to 0.2 seconds in YUY2, but not in MJPEG.
+        camera.start(Common.QhardwareMap.get(), "Webcam 1", StreamFormat.MJPEG);
 
         gpA.onClick(Button.RIGHT_BUMPER, () -> feedOn = !feedOn);
         gpA.onClick(Button.A, () -> counter.reset());
@@ -44,12 +53,19 @@ public class BioBuzzCounterTest extends Tele {
 
     @Override
     public void loopTele() {
+        long now = System.nanoTime();
+        if (lastLoop != 0 && now - lastLoop > 1e8) RobotLog.ii("BallTiming", "loop gap %.0f ms", (now - lastLoop) / 1e6);
+        if (lastLoop == 0) camera.savePictures(); // Temporary, to see why balls are missed.
+        lastLoop = now;
+
         drive.moveWithSticks(gpA.ry, gpA.rx, gpA.lx, false);
 
         boolean ballWentIn = counter.update(camera.getBalls(), feedOn, getRuntime());
         if (ballWentIn && counter.getCount() >= MAX_BALLS) {
             feedOn = false;
         }
+        if (feedOn != lastFeedOn) RobotLog.ii("BallTiming", "intake and transfer %s", feedOn ? "ON" : "off");
+        lastFeedOn = feedOn;
 
         double feedPower = feedOn ? 1 : 0;
         intake.intake(feedPower);
