@@ -1,113 +1,44 @@
 package global;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
-import debugging.Synchroniser;
-import elements.FieldPlacement;
-import elements.FieldSide;
-import robot.RobotFramework;
-import robot.TerraBot;
-import robotparts.sensors.Cameras;
-import teleutil.GamepadHandler;
-import debugging.Fault;
-import debugging.Logger;
-import util.User;
-import util.store.Storage;
+import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import static global.General.*;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-public interface Common{
-    /**
-     * Reference initializes all of the robotParts using the opmode
-     * @param thisOpMode
-     */
-    default void reference(OpMode thisOpMode){
-        /**
-         * Initialize all of the objects from the opmode
-         */
-        hardwareMap = thisOpMode.hardwareMap;
-        telemetry = thisOpMode.telemetry;
-        gamepad1 = thisOpMode.gamepad1;
-        gamepad2 = thisOpMode.gamepad2;
-        /**
-         * Create the gameTime
-         */
-        gameTime = new ElapsedTime();
-        /**
-         * Create the gamepadhanlders from the gamepads
-         */
-        gph1 = new GamepadHandler(gamepad1);
-        gph2 = new GamepadHandler(gamepad2);
-        /**
-         * Create the debugging tools
-         */
-        fault = new Fault();
-        sync = new Synchroniser();
-        log = new Logger();
-        /**
-         * Get the main user
-         * NOTE: the user is automatically set from the type of opMode
-         */
-        mainUser = User.getUserFromTypeOfOpMode(thisOpMode);
-        /**
-         * Set the view ID
-         */
-        cameraMonitorViewId = Cameras.getCameraMonitorViewId();
-        /**
-         * Set the voltage scale
-         */
-        voltageScale = RobotFramework.calculateVoltageScale(RobotFramework.getBatteryVoltage());
-        /**
-         * Create the storage
-         */
-        storage = new Storage();
-        /**
-         * Create the robot, and then the modules, stages, and automodules
-         */
-        bot = new TerraBot();
-        /**
-         * Initialize the robot
-         */
-        bot.init();
-    }
+import java.util.ArrayList;
 
-    /**
-     * Activate sets the field side and thus should only be used in teleop or auton
-     * Also shows telemetry to display that the robot is ready
-     */
-    default void activate(){
-        sync.logReady();
-    }
+import chains.ChainRunner;
+import robotparts.RobotPart;
+import robotparts.electronics.MotorWithEncoder;
+import robotparts.electronics.MotorWithEncoderRotational;
+import utility.InitVar;
 
-    /**
-     * Starts the robot and clears the telemetry
-     */
-    default void ready(){
-        bot.start();
-        sync.resetDelay();
-        log.clearTelemetry();
-    }
+public interface Common {
+//    public static Qbot bot;
+    InitVar<HardwareMap> QhardwareMap = new InitVar<>();
+    InitVar<Telemetry> Qtelemetry = new InitVar<>();
+    InitVar<Gamepad> gamepad1 = new InitVar<>();
+    InitVar<Gamepad> gamepad2 = new InitVar<>();
+    InitVar<ArrayList<RobotPart>> allRobotParts = new InitVar<>();
+    InitVar<ArrayList<String>> warnings = new InitVar<>();
+    InitVar<ArrayList<MotorWithEncoder>> allMotorWithEncoders = new InitVar<>();
+    InitVar<ArrayList<MotorWithEncoderRotational>> allMotorWithEncoderRotational = new InitVar<>();
+    InitVar<ChainRunner> chainRunner = new InitVar<>();
 
-    /**
-     * Updates the telemetry, checks the access for bot for the main user (either teleop or auton)
-     * Runs the gamepad handlers
-     * @param showTelemetry
-     */
-    default void update(boolean showTelemetry){
-        bot.update();
-        gph1.run();
-        gph2.run();
-        sync.update();
-        if(showTelemetry){log.showTelemetry();}
-    }
 
-    /**
-     * Stops the robot, halts all of the motors (in stop), checks if common is used properly, shows the logs, and saves the storage times
-     */
-    default void end(){
-        bot.stop();
-        sync.logDelay();
-        log.showLogs();
-        storage.saveItems();
-    }
+//    public static ElapsedTime gameTime;
+//    public static Fault fault;
+//    public static GamepadHandler gph1;
+//    public static GamepadHandler gph2;
+//    public static Logger log;
+//    public static Synchroniser sync;
+//    public static Storage storage;
+//    public static FieldSide fieldSide = FieldSide.BLUE;
+//    public static FieldPlacement fieldPlacement = FieldPlacement.LOWER;
+//    public static User mainUser;
+//    public static int cameraMonitorViewId;
+//    public static double voltageScale;
+
+
+
 }

@@ -1,74 +1,50 @@
 package teleop;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import androidx.annotation.CallSuper;
-import automodules.AutoModuleUser;
-import elements.FieldSide;
 import global.Common;
-import global.General;
-import global.Modes;
-import robot.RobotUser;
-import util.condition.Expectation;
-import util.condition.Magnitude;
-
-import static global.General.*;
-
-public abstract class Tele extends OpMode implements Common, RobotUser, AutoModuleUser, Modes {
-    /**
-     * Base class for teleops
-     * NOTE: If you are creating a real teleop then call activate in initTele
-     */
+import global.Initializer;
+import teleop.teleutil.GamepadHandler;
 
 
-    /**
-     * Init method runs when the user clicks the init button to run a teleop
-     */
-    public void initTele(){}
+public abstract class Tele extends OpMode implements Initializer, TeleChain {
+    public GamepadHandler gpA;
+    public GamepadHandler gpB;
+    public abstract void initTele();
 
-    /**
-     * Start method runs when the user clicks the start button after init
-     */
+
     public void startTele() {}
 
-    /**
-     * Loop method runs over and over after start
-     */
     public abstract void loopTele();
 
-    /**
-     * Stop method runs when the program ends
-     */
     public void stopTele(){}
-
-
-    /**
-     * Internal final teleop methods
-     * NOTE: Do not use or override these
-     */
 
     @Override
     public final void init() {
-        reference(this);
-        activate();
+        _init(this);
+        gpA = new GamepadHandler(Common.gamepad1.get());
+        gpB = new GamepadHandler(Common.gamepad2.get());
         initTele();
     }
 
     @Override
     public final void start(){
-        ready();
+        _start();
         startTele();
     }
 
     @Override
     public final void loop() {
+        gpA.updateButtonEvents();
+        gpB.updateButtonEvents();
         loopTele();
-        update(true);
+        _loop();
     }
 
     @Override
     public final void stop() {
         stopTele();
-        end();
+        _stop();
     }
 }
