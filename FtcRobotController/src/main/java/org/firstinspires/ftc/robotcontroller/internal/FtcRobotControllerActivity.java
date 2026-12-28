@@ -180,6 +180,7 @@ public class FtcRobotControllerActivity extends Activity
   protected MotionDetection motionDetection;
 
   private static boolean permissionsValidated = false;
+  private static boolean classesProcessed = false;
 
   private WifiDirectChannelChanger wifiDirectChannelChanger;
 
@@ -352,8 +353,13 @@ public class FtcRobotControllerActivity extends Activity
      */
     if (permissionsValidated) {
       ClassManager.getInstance().setOnBotJavaClassHelper(onBotJavaHelper);
-      ClassManagerFactory.registerFilters();
-      ClassManagerFactory.processAllClasses();
+      // Qbit: Android can create this screen again while the app is still running. The SDK ignores
+      // these calls the second time and shows a warning for each one, so only make them once.
+      if (!classesProcessed) {
+        classesProcessed = true;
+        ClassManagerFactory.registerFilters();
+        ClassManagerFactory.processAllClasses();
+      }
     }
 
     cfgFileMgr = new RobotConfigFileManager(this);
